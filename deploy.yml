@@ -1,0 +1,17 @@
+name: Deploy Lambda
+on:   push:
+    branches: [main]   workflow_dispatch:
+env:   AWS_REGION: us-east-1
+  FUNCTION_NAME: gha-demo-function
+jobs:   deploy:
+    runs-on: ubuntu-latest     steps:
+-	name: Get the code        uses: actions/checkout@v6
+-	name: Sign in to AWS        uses: aws-actions/configure-aws-credentials@v6         with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}           aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}           aws-region: ${{ env.AWS_REGION }}
+-	name: Check who we are signed in as        run: aws sts get-caller-identity
+-	name: Package the code
+        run: zip function.zip lambda_function.py
+-	name: Deploy to Lambda        run: |
+          aws lambda update-function-code \             --function-name $FUNCTION_NAME \             --zip-file fileb://function.zip
+          aws lambda wait function-updated --function-name $FUNCTION_NAME
+-	name: Test the function        run: |           aws lambda invoke --function-name $FUNCTION_NAME response.json           cat response.json
